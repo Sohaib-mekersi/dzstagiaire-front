@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --main-color: #2563eb;
+  --secondary-color: #93c5fd;
+  --third-color: #e2e8f0;
+}
+
+.underline-animated {
+  position: relative;
+  overflow: hidden;
+}
+
+.underline-animated::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 3px;
+  width: 0;
+  background-color: #2563eb;
+  /* transform: translateX(0); */
+  transition: width 0.3s;
+}
+
+.underline-animated:hover::after {
+  width: 100%;
+}
