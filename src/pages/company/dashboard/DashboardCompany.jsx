@@ -310,3 +310,128 @@ export default function DashboardCompany() {
     </div>
   );
 }
+
+//avec api
+
+// import { useState, useEffect } from 'react';
+// import SidebarCompany from '../../../components/SidebarCompany';
+// import HeaderAfterSign from '../../../components/HeaderAfterSign';
+// import {
+//   FiUsers,
+//   FiBriefcase,
+//   FiClock,
+//   FiTrendingUp,
+//   FiActivity,
+//   FiTarget,
+//   FiCheckCircle,
+//   FiArchive,
+// } from 'react-icons/fi';
+// import { Link } from 'react-router-dom';
+
+// export default function DashboardCompany() {
+//   const [profile, setProfile] = useState({});
+//   const [stats, setStats] = useState({
+//     totalApplicants: 0,
+//     totalOffers: 0,
+//     closedOffers: 0,
+//     liveOffers: 0,
+//     archivedOffers: 0,
+//     averageApplicantsPerOffer: 0,
+//     completionRate: 0,
+//   });
+//   const [loading, setLoading] = useState(true);
+
+//   // Calcule les statistiques à partir des offres
+//   const calculateStats = (offersList) => {
+//     let totalApplicants = 0;
+//     let totalOffers = offersList.length;
+//     let closedOffers = 0;
+//     let liveOffers = 0;
+//     let archivedOffers = 0;
+
+//     offersList.forEach((offer) => {
+//       totalApplicants += offer.applicants || 0;
+
+//       if (offer.status === 'Closed') closedOffers++;
+//       else if (offer.status === 'Live') liveOffers++;
+//       else if (offer.status === 'Archived') archivedOffers++;
+//     });
+
+//     const averageApplicantsPerOffer =
+//       totalOffers > 0 ? (totalApplicants / totalOffers).toFixed(1) : 0;
+//     const completionRate = totalOffers > 0 ? Math.round((closedOffers / totalOffers) * 100) : 0;
+
+//     setStats({
+//       totalApplicants,
+//       totalOffers,
+//       closedOffers,
+//       liveOffers,
+//       archivedOffers,
+//       averageApplicantsPerOffer,
+//       completionRate,
+//     });
+//   };
+
+//   useEffect(() => {
+//     async function loadData() {
+//       try {
+//         // Récupérer profil
+//         const profileResponse = await fetch('/api/company/profile');
+//         const profileData = await profileResponse.json();
+
+//         // Récupérer offres
+//         const offersResponse = await fetch('/api/company/offers');
+//         const offersData = await offersResponse.json();
+
+//         setProfile(profileData);
+//         calculateStats(offersData);
+//       } catch (error) {
+//         console.error('Erreur lors du chargement des données:', error);
+//         // Tu peux ici gérer un état d'erreur ou un fallback
+//       } finally {
+//         setLoading(false);
+//       }
+//     }
+
+//     loadData();
+//   }, []);
+
+//   if (loading) {
+//     return (
+//       <div className="min-h-screen bg-gray-50">
+//         <div className="grid grid-cols-[260px_1fr]">
+//           <SidebarCompany stats={stats} />
+//           <div className="p-8 flex items-center justify-center">
+//             <div className="text-center">
+//               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+//               <p className="mt-4 text-gray-600">Loading dashboard...</p>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   // Ton JSX d'affichage reste inchangé (je ne le copie pas ici pour éviter la répétition)
+//   // Juste penser à utiliser `profile.name` et `stats` comme dans ton code d'origine.
+
+//   return (
+//     <div className="min-h-screen bg-gray-50">
+//       <div className="grid grid-cols-[260px_1fr]">
+//         <SidebarCompany stats={stats} />
+//         <div>
+//           <HeaderAfterSign />
+//           <div className="p-8">
+//             <div className="mb-8">
+//               <h1 className="text-2xl font-bold text-gray-900">Welcome back, {profile.name}!</h1>
+//               <p className="text-gray-600 mt-2">
+//                 Here's what's happening with your offers and applicants today.
+//               </p>
+//             </div>
+//             {/* ... tout le reste de ton JSX ici sans modification ... */}
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }

@@ -6,8 +6,10 @@ import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { FaChevronDown } from 'react-icons/fa';
 import { apiFetch } from '../../../api/apiFetch'; // <-- Import de la fonction apiFetch
 import Header from '../../../components/header';
+import { useNavigate } from 'react-router-dom';
 
 function SignupStudent() {
+  const navigate = useNavigate();
   const [showPwd, setShowPwd] = useState(false);
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
   const [formData, setFormData] = useState({
@@ -180,6 +182,30 @@ function SignupStudent() {
       });
 
       console.log('Signup successful:', data);
+      localStorage.setItem(
+        'studentProfile',
+        JSON.stringify({
+          fullName: `${formData.firstName} ${formData.lastName}`,
+          specialty: formData.speciality,
+          email: formData.email,
+          phone: formData.phone,
+          location: 'Algeria',
+          about: '',
+          university: formData.university,
+          socials: {
+            facebook: '',
+            instagram: '',
+            twitter: '',
+            linkedin: '',
+            website: '',
+          },
+        })
+      );
+
+      setTimeout(() => {
+        navigate('/student/profile');
+      }, 1000);
+
       setSuccessMessage('Account created successfully!');
       setErrors({
         firstName: '',

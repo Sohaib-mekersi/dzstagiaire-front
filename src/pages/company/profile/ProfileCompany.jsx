@@ -2,67 +2,35 @@ import { useState, useEffect } from 'react';
 import { Mail, Phone, MapPin, Plus, X } from 'lucide-react';
 import SidebarCompany from '../../../components/SidebarCompany';
 import HeaderAfterSign from '../../../components/HeaderAfterSign';
-import coverImage from '../../../assets/profileCompany.png';
-import { companyApi } from '../../../api/apiFetch'; // Ou ../../../services/apiFetch
+import coverImage from '../../../assets/profile1.png';
 
-const defaultCompany = {
-  name: 'Company name',
-  email: 'example@company.com',
-  phone: '+213-XXX-XXX-XXX',
-  address: 'Add your address',
-  about: 'Describe your company here...',
-  specialties: ['Add your specialties'],
-  partners: ['Add your partners'],
+const emptyCompany = {
+  id: Date.now(), // ou null si tu préfères gérer autrement
+  name: '',
+  email: '',
+  phone: '',
+  address: '',
+  about: '',
+  specialties: [],
+  partners: [],
   logo: null,
 };
 
 export default function ProfileCompany() {
-  const [company, setCompany] = useState(defaultCompany);
-  const [logoPreview, setLogoPreview] = useState(null);
+  const [company, setCompany] = useState(() => {
+    const saved = localStorage.getItem('companyProfile');
+    if (saved) {
+      return JSON.parse(saved);
+    }
+    return emptyCompany;
+  });
+  const [logoPreview, setLogoPreview] = useState(company.logo);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
 
-  // Charger les données depuis l'API au démarrage
   useEffect(() => {
-    fetchCompanyProfile();
-  }, []);
-
-  const fetchCompanyProfile = async () => {
-    try {
-      setLoading(true);
-      // Essayez d'abord de charger depuis l'API
-      const apiData = await companyApi.getProfile();
-
-      if (apiData) {
-        setCompany(apiData);
-        if (apiData.logo) {
-          setLogoPreview(apiData.logo);
-        }
-        // Sauvegarder aussi en local
-        localStorage.setItem('companyProfile', JSON.stringify(apiData));
-      } else {
-        // Fallback sur les données locales
-        const saved = localStorage.getItem('companyProfile');
-        if (saved) {
-          const savedCompany = JSON.parse(saved);
-          setCompany(savedCompany);
-          setLogoPreview(savedCompany.logo);
-        }
-      }
-    } catch (error) {
-      console.error('Error loading profile:', error);
-      // Fallback sur les données locales
-      const saved = localStorage.getItem('companyProfile');
-      if (saved) {
-        const savedCompany = JSON.parse(saved);
-        setCompany(savedCompany);
-        setLogoPreview(savedCompany.logo);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+    setLogoPreview(company.logo);
+  }, [company.logo]);
 
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
@@ -76,34 +44,34 @@ export default function ProfileCompany() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
     setSaving(true);
     try {
-      // Préparez les données pour l'API
-      const companyData = {
-        name: company.name,
-        email: company.email,
-        phone: company.phone,
-        address: company.address,
-        about: company.about,
+      const cleanedCompany = {
+        ...company,
         specialties: company.specialties.filter((s) => s.trim() !== ''),
         partners: company.partners.filter((p) => p.trim() !== ''),
-        logo: company.logo, // Envoyez le logo si vous avez géré l'upload
       };
 
-      await companyApi.updateProfile(companyData);
+      localStorage.setItem('companyProfile', JSON.stringify(cleanedCompany));
 
-      // Si succès, sauvegarde localement
-      localStorage.setItem('companyProfile', JSON.stringify(company));
+      const companies = JSON.parse(localStorage.getItem('companies') || '[]');
+      const existingIndex = companies.findIndex((c) => c.id === cleanedCompany.id);
+
+      if (existingIndex >= 0) {
+        companies[existingIndex] = cleanedCompany;
+      } else {
+        companies.push(cleanedCompany);
+      }
+
+      localStorage.setItem('companies', JSON.stringify(companies));
+
+      setCompany(cleanedCompany);
       setIsEditing(false);
-
-      // Recharger les données depuis l'API pour s'assurer de la synchronisation
-      await fetchCompanyProfile();
-
-      alert('Profile updated successfully!');
+      alert('Profile saved successfully!');
     } catch (error) {
-      console.error('Error saving profile:', error);
-      alert(error.message || 'Failed to save profile. Please try again.');
+      console.error(error);
+      alert('Failed to save profile.');
     } finally {
       setSaving(false);
     }
@@ -111,7 +79,7 @@ export default function ProfileCompany() {
 
   const handleCancel = () => {
     const saved = localStorage.getItem('companyProfile');
-    const savedCompany = saved ? JSON.parse(saved) : defaultCompany;
+    const savedCompany = saved ? JSON.parse(saved) : emptyCompany;
     setCompany(savedCompany);
     setLogoPreview(savedCompany.logo);
     setIsEditing(false);
@@ -133,23 +101,6 @@ export default function ProfileCompany() {
       [key]: company[key].filter((_, i) => i !== index),
     });
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="grid grid-cols-[224px_1fr]">
-          <SidebarCompany />
-          <div className="flex items-center justify-center">
-            <HeaderAfterSign />
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-              <p className="mt-4 text-gray-600">Loading profile...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -195,12 +146,13 @@ export default function ProfileCompany() {
             {isEditing ? (
               <input
                 value={company.name}
+                placeholder="Company name"
                 onChange={(e) => setCompany({ ...company, name: e.target.value })}
                 className="text-2xl font-semibold border-b w-auto outline-none"
                 disabled={saving}
               />
             ) : (
-              <h1 className="text-2xl font-semibold">{company.name}</h1>
+              <h1 className="text-2xl font-semibold">{company.name || '-'}</h1>
             )}
 
             <div>
@@ -218,12 +170,19 @@ export default function ProfileCompany() {
                         {isEditing ? (
                           <input
                             value={company[keys[i]]}
+                            placeholder={
+                              keys[i] === 'email'
+                                ? 'Email address'
+                                : keys[i] === 'phone'
+                                ? 'Phone number'
+                                : 'Address'
+                            }
                             onChange={(e) => setCompany({ ...company, [keys[i]]: e.target.value })}
                             className="border-b w-full outline-none text-gray-700 text-[14px]"
                             disabled={saving}
                           />
                         ) : (
-                          <span>{company[keys[i]]}</span>
+                          <span>{company[keys[i]] || '-'}</span>
                         )}
                       </div>
                     );
@@ -235,13 +194,16 @@ export default function ProfileCompany() {
                   {isEditing ? (
                     <textarea
                       value={company.about}
+                      placeholder="Describe your company here..."
                       onChange={(e) => setCompany({ ...company, about: e.target.value })}
                       className="w-full border rounded p-3 text-gray-700 text-[14px]"
                       rows={5}
                       disabled={saving}
                     />
                   ) : (
-                    <p className="text-gray-700 text-[14px] whitespace-pre-line">{company.about}</p>
+                    <p className="text-gray-700 text-[14px] whitespace-pre-line">
+                      {company.about || '-'}
+                    </p>
                   )}
                 </div>
               </div>
@@ -249,12 +211,16 @@ export default function ProfileCompany() {
               <div className="flex justify-between">
                 <div>
                   <h3 className="font-semibold mb-2">SPECIALTIES</h3>
+                  {company.specialties.length === 0 && !isEditing && (
+                    <p className="text-gray-400">No specialties added.</p>
+                  )}
                   {company.specialties.map((s, i) => (
                     <div key={i} className="flex gap-2 mb-2 text-[14px]">
                       {isEditing ? (
                         <>
                           <input
                             value={s}
+                            placeholder="Add a specialty"
                             onChange={(e) => updateList('specialties', i, e.target.value)}
                             className="border-b flex-1 outline-none text-gray-700"
                             disabled={saving}
@@ -267,9 +233,9 @@ export default function ProfileCompany() {
                             <X size={16} />
                           </button>
                         </>
-                      ) : (
+                      ) : s.trim() !== '' ? (
                         <li className="ml-4 list-disc text-gray-700">{s}</li>
-                      )}
+                      ) : null}
                     </div>
                   ))}
                   {isEditing && (
@@ -284,12 +250,16 @@ export default function ProfileCompany() {
                 </div>
                 <div className="w-[60%]">
                   <h3 className="font-semibold mb-2">Our Partners</h3>
+                  {company.partners.length === 0 && !isEditing && (
+                    <p className="text-gray-400">No partners added.</p>
+                  )}
                   {company.partners.map((p, i) => (
                     <div key={i} className="flex gap-2 mb-2 text-[14px]">
                       {isEditing ? (
                         <>
                           <input
                             value={p}
+                            placeholder="Add a partner"
                             onChange={(e) => updateList('partners', i, e.target.value)}
                             className="border-b flex-1 outline-none text-gray-700"
                             disabled={saving}
@@ -302,9 +272,9 @@ export default function ProfileCompany() {
                             <X size={16} />
                           </button>
                         </>
-                      ) : (
+                      ) : p.trim() !== '' ? (
                         <li className="ml-4 list-disc text-gray-700">{p}</li>
-                      )}
+                      ) : null}
                     </div>
                   ))}
                   {isEditing && (
@@ -379,3 +349,5 @@ export default function ProfileCompany() {
     </div>
   );
 }
+
+

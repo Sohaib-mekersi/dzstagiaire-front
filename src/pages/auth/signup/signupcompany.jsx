@@ -1,6 +1,6 @@
 import BgImage from '../../../assets/signinup.jpg';
 import logo from '../../../assets/logo.png';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom'; // Ajout de useNavigate
 import { useState, useEffect } from 'react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { FaChevronDown } from 'react-icons/fa';
@@ -8,6 +8,7 @@ import { apiFetch } from '../../../api/apiFetch'; // Import apiFetch
 import Header from '../../../components/header';
 
 function SignupCompany() {
+  const navigate = useNavigate(); // Hook pour la navigation
   const [showPwd, setShowPwd] = useState(false);
   const [showConfirmPwd, setShowConfirmPwd] = useState(false);
   const [formData, setFormData] = useState({
@@ -186,6 +187,11 @@ function SignupCompany() {
         password: '',
         confirmPassword: '',
       });
+
+      // Redirection vers /company/profile après 2 secondes
+      setTimeout(() => {
+        navigate('/company/profile');
+      }, 2000);
     } catch (error) {
       setErrors((prev) => ({ ...prev, general: error.message || 'Signup failed' }));
       setSuccessMessage('');
